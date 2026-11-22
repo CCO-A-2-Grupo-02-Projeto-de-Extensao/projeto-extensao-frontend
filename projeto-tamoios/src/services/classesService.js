@@ -41,6 +41,7 @@ function paraEspecialidade(especialidade) {
     categoria: especialidade.categoria,
     descricao: especialidade.descricao,
     imagem: especialidade.imagem,
+    idInsignia: especialidade.idInsignia,
   };
 }
 
@@ -152,6 +153,16 @@ export async function criarEspecialidade(especialidade) {
 
 export async function atualizarEspecialidade(id, especialidade) {
   const { data } = await api.put(`/especialidades/${id}`, especialidade);
+  return paraEspecialidade(data);
+}
+
+export async function enviarInsignia(id, arquivo) {
+  const formData = new FormData();
+  formData.append("arquivo", arquivo);
+
+  const { data } = await api.post(`/especialidades/${id}/insignia`, formData, {
+    headers: { "Content-Type": "multipart/form-data" },
+  });
   return paraEspecialidade(data);
 }
 

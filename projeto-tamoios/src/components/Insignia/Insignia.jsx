@@ -1,17 +1,20 @@
 import { useState } from "react";
 
+import { useImagemDoDocumento } from "../../hooks/useImagemDoDocumento.js";
 import styles from "../../styles/insignia.module.css";
 
-export function Insignia({ src, alt, className }) {
+export function Insignia({ idInsignia = null, link, alt, className }) {
+  const { url, carregando: baixando } = useImagemDoDocumento(idInsignia);
+  const src = url ?? (baixando ? null : link);
   const [carregada, setCarregada] = useState(null);
   const [semImagem, setSemImagem] = useState(null);
 
-  const falhou = !src || semImagem === src;
-  const carregando = !falhou && carregada !== src;
+  const falhou = !baixando && (!src || semImagem === src);
+  const carregando = baixando || (!falhou && carregada !== src);
 
   return (
     <div className={className}>
-      {!falhou && (
+      {src && !falhou && (
         <img
           src={src}
           alt={alt}

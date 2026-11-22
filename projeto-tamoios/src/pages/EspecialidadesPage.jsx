@@ -17,6 +17,7 @@ import { ConfirmacaoModal } from "../components/ConfirmacaoModal/ConfirmacaoModa
 import {
   atualizarEspecialidade,
   criarEspecialidade,
+  enviarInsignia,
   excluirEspecialidade,
   getEspecialidadesPaginadas,
 } from "../services/classesService.js";
@@ -36,6 +37,7 @@ export function EspecialidadesPage() {
   const [resultado, setResultado] = useState(null);
   const [versao, setVersao] = useState(0);
   const [erro, setErro] = useState("");
+  const [erroInsignia, setErroInsignia] = useState("");
 
   const [ordenacao, setOrdenacao] = useEstadoDaTela("ordenacao", "az");
   const [categoria, setCategoria] = useEstadoDaTela("categoria", TODAS_CATEGORIAS);
@@ -122,14 +124,21 @@ export function EspecialidadesPage() {
     setEspecialidadeSelecionada(null);
   };
 
-  const salvarEspecialidade = async (dados) => {
+  const salvarEspecialidade = async (dados, arquivo) => {
     setSalvando(true);
+    setErroInsignia("");
 
     try {
-      if (especialidadeSelecionada) {
-        await atualizarEspecialidade(especialidadeSelecionada.id, dados);
-      } else {
-        await criarEspecialidade(dados);
+      const salva = especialidadeSelecionada
+        ? await atualizarEspecialidade(especialidadeSelecionada.id, dados)
+        : await criarEspecialidade(dados);
+
+      if (arquivo) {
+        await enviarInsignia(salva.id, arquivo).catch(() => {
+          setErroInsignia(
+            `A especialidade ${dados.nome} foi salva, mas a insígnia não foi enviada.`
+          );
+        });
       }
 
       carregar();
@@ -195,6 +204,7 @@ export function EspecialidadesPage() {
         <h2 className={styles.tituloSecao}>Especialidades cadastradas</h2>
 
         {erro && <p className={styles.mensagemErro}>{erro}</p>}
+        {erroInsignia && <p className={styles.mensagemErro}>{erroInsignia}</p>}
 
         <EspecialidadeFilters
           key={location.key}

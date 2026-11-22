@@ -241,7 +241,8 @@ export function ClasseEspecialidades({ idClasse }) {
 
                   <td>
                     <Insignia
-                      src={item.imagem}
+                      idInsignia={item.idInsignia}
+                      link={item.imagem}
                       alt={item.nome}
                       className={styles.insignia}
                     />

@@ -7,7 +7,8 @@
   flex-direction: column;
 }
 
-.campo label {
+.campo label,
+.rotulo {
   margin-bottom: 7px;
   font-size: 14px;
   font-weight: 500;
@@ -45,6 +46,16 @@
   display: flex;
   align-items: center;
   gap: 12px;
+}
+
+.nomeArquivo {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  color: var(--textoSecundario);
 }
 
 .previaImagem {

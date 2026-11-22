@@ -33,7 +33,8 @@ export function EspecialidadeTable({
 
               <td>
                 <Insignia
-                  src={especialidade.imagem}
+                  idInsignia={especialidade.idInsignia}
+                  link={especialidade.imagem}
                   alt={especialidade.nome}
                   className={styles.imagem}
                 />

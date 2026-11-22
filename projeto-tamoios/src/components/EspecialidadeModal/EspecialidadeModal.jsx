@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import CloseIcon from "@mui/icons-material/Close";
 
 import { Insignia } from "../Insignia/Insignia.jsx";
@@ -16,7 +16,6 @@ const VALOR_INICIAL = {
   nome: "",
   categoria: TODAS_CATEGORIAS,
   descricao: "",
-  imagem: "",
 };
 
 function formularioDa(especialidade) {
@@ -26,7 +25,6 @@ function formularioDa(especialidade) {
     nome: especialidade.nome || "",
     categoria: especialidade.categoria || TODAS_CATEGORIAS,
     descricao: especialidade.descricao || "",
-    imagem: especialidade.imagem || "",
   };
 }
 
@@ -37,7 +35,20 @@ export function EspecialidadeModal({
   onSalvar,
 }) {
   const [formulario, setFormulario] = useState(() => formularioDa(especialidade));
+  const [arquivo, setArquivo] = useState(null);
+  const inputRef = useRef(null);
   const fecharAoClicarFora = useFecharAoClicarFora(onFechar);
+
+  const previaUrl = useMemo(
+    () => (arquivo ? URL.createObjectURL(arquivo) : null),
+    [arquivo]
+  );
+
+  useEffect(() => {
+    return () => {
+      if (previaUrl) URL.revokeObjectURL(previaUrl);
+    };
+  }, [previaUrl]);
 
   const modoEdicao = Boolean(especialidade);
 
@@ -66,12 +77,14 @@ export function EspecialidadeModal({
       return;
     }
 
-    onSalvar({
-      nome: formulario.nome.trim(),
-      categoria: formulario.categoria,
-      descricao: formulario.descricao.trim(),
-      imagem: formulario.imagem.trim() || null,
-    });
+    onSalvar(
+      {
+        nome: formulario.nome.trim(),
+        categoria: formulario.categoria,
+        descricao: formulario.descricao.trim(),
+      },
+      arquivo
+    );
   };
 
   return (
@@ -132,22 +145,42 @@ export function EspecialidadeModal({
           </div>
 
           <div className={styles.campo}>
-            <label htmlFor="imagem-especialidade">Insígnia (link)</label>
+            <span className={styles.rotulo}>Insígnia</span>
 
             <div className={styles.linhaImagem}>
-              <input
-                id="imagem-especialidade"
-                type="url"
-                maxLength={500}
-                value={formulario.imagem}
-                onChange={(e) => alterarCampo("imagem", e.target.value)}
-                placeholder="https://..."
-              />
-
               <Insignia
-                src={formulario.imagem.trim()}
+                idInsignia={arquivo ? null : especialidade?.idInsignia}
+                link={previaUrl ?? especialidade?.imagem}
                 alt="Prévia da insígnia"
                 className={styles.previaImagem}
+              />
+
+              <span className={styles.nomeArquivo}>
+                {arquivo?.name ?? "PNG, JPEG ou WebP de até 10 MB"}
+              </span>
+
+              <input
+                ref={inputRef}
+                type="file"
+                accept="image/png,image/jpeg,image/webp"
+                aria-label="Arquivo da insígnia"
+                hidden
+                onChange={(e) => {
+                  const escolhido = e.target.files?.[0];
+                  if (escolhido) setArquivo(escolhido);
+                  e.target.value = "";
+                }}
+              />
+
+              <Button
+                variante="secundario"
+                compacto
+                onClick={() => inputRef.current?.click()}
+                texto={
+                  arquivo || especialidade?.idInsignia
+                    ? "Trocar imagem"
+                    : "Enviar imagem"
+                }
               />
             </div>
           </div>
