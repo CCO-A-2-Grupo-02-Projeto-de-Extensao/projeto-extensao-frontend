@@ -14,6 +14,7 @@ import api from "../services/api.js";
 import { removerDocumento } from "../services/documentosService.js";
 import styles from "../styles/documentoPage.module.css";
 import detalhe from "../styles/desbravadorDetalhePage.module.css";
+import FileUploadOutlinedIcon from "@mui/icons-material/FileUploadOutlined";
 
 function obterIniciais(nome = "") {
   const nomeSemExtensao = nome.replace(/\.[^.]+$/, "");
@@ -84,6 +85,7 @@ export function DocumentosPage() {
   const [busca, setBusca] = useEstadoDaTela("busca", "");
   const [documentoParaExcluir, setDocumentoParaExcluir] = useState(null);
   const [acaoEmAndamento, setAcaoEmAndamento] = useState(null);
+  const [status, setStatus] = useState("idle");
 
   useEffect(() => {
     let ativo = true;
@@ -238,6 +240,37 @@ export function DocumentosPage() {
     }
   }
 
+  async function handleFileChange(event) {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    const idPessoa = JSON.parse(localStorage.getItem("usuario"))?.idPessoa;
+    const formData = new FormData();
+    formData.append("arquivo", file);
+    formData.append("idPessoa", idPessoa);
+    formData.append("tipo", "publico");
+
+    setStatus("uploading");
+
+    try {
+      const response = await api.post("/documentos", formData, {
+        headers: { "Content-Type": "multipart/form-data" },
+      });
+
+      setStatus("success");
+
+      const novoDocumento = response.data;
+
+      setDocumentos((atuais) => [...atuais, novoDocumento]);
+    } catch (error) {
+      console.error(error);
+      setStatus("error");
+    } finally {
+      // Permite selecionar o mesmo arquivo novamente se precisar
+      event.target.value = "";
+    }
+  }
+
   return (
     <section className={styles.page}>
       <header className={detalhe.cabecalho}>
@@ -263,7 +296,7 @@ export function DocumentosPage() {
           </p>
           <h1 className={detalhe.titulo}>Documentos</h1>
           <p className={detalhe.subtitulo}>
-            Acesse e organize os documentos vinculados ao seu cadastro.
+            Acesse e organize os documentos públicos do clube Tamoios.
           </p>
         </div>
       </header>
@@ -276,6 +309,28 @@ export function DocumentosPage() {
               Visualize ou baixe seus documentos com segurança.
             </p>
           </div>
+          <label className={styles.botaoVisualizar} htmlFor="upload-documento">
+            <FileUploadOutlinedIcon aria-hidden="true" />
+            <span>Adicionar Documento</span>
+          </label>
+          <input
+            type="file"
+            id="upload-documento"
+            hidden
+            onChange={handleFileChange}
+          ></input>
+          {status === "uploading" && (
+            <p className={styles.statusUpload}>Enviando documento...</p>
+          )}
+          {status === "success" && (
+            <p className={styles.statusUpload}>
+              Documento enviado com sucesso!
+            </p>
+          )}
+          {status === "error" && (
+            <p className={styles.statusUpload}>Erro ao enviar documento.</p>
+          )}
+
           <label className={styles.busca}>
             <SearchOutlinedIcon aria-hidden="true" />
             <input
