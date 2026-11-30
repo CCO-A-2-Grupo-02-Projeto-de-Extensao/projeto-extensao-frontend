@@ -6,6 +6,7 @@ on:
       - main
     paths:
       - 'projeto-tamoios/**'
+      - '.github/workflows/docker-build.yml'
 
 jobs:
   build-and-push:
@@ -28,3 +29,13 @@ jobs:
           context: ./projeto-tamoios
           push: true
           tags: pedrobarbosa996/arandu_digital:frontend
+
+      # Variante da instalação local (Docker Desktop no PC do clube): chama a
+      # API em /api, e o nginx do pacote local encaminha para o backend.
+      - name: Build e push da imagem local
+        uses: docker/build-push-action@v5
+        with:
+          context: ./projeto-tamoios
+          push: true
+          build-args: VITE_API_URL=/api
+          tags: pedrobarbosa996/arandu_digital:frontend-local

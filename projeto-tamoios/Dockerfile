@@ -5,6 +5,11 @@ WORKDIR /app
 COPY package*.json ./
 RUN npm ci
 COPY . .
+# Base da API embutida no bundle. Vazio = produção na AWS (o ALB roteia os
+# paths para o backend). A instalação local builda com "/api" e o nginx dela
+# faz o proxy. Variável de ambiente ganha do .env.production no Vite.
+ARG VITE_API_URL=""
+ENV VITE_API_URL=${VITE_API_URL}
 RUN npm run build
 
 FROM nginx:alpine

@@ -15,6 +15,7 @@ import { removerDocumento } from "../services/documentosService.js";
 import styles from "../styles/documentoPage.module.css";
 import detalhe from "../styles/desbravadorDetalhePage.module.css";
 import FileUploadOutlinedIcon from "@mui/icons-material/FileUploadOutlined";
+import { arquivoGrandeDemais, MENSAGEM_ARQUIVO_GRANDE } from "../utils/arquivo.js";
 
 function obterIniciais(nome = "") {
   const nomeSemExtensao = nome.replace(/\.[^.]+$/, "");
@@ -86,6 +87,7 @@ export function DocumentosPage() {
   const [documentoParaExcluir, setDocumentoParaExcluir] = useState(null);
   const [acaoEmAndamento, setAcaoEmAndamento] = useState(null);
   const [status, setStatus] = useState("idle");
+  const [mensagemErroUpload, setMensagemErroUpload] = useState("");
 
   useEffect(() => {
     let ativo = true;
@@ -244,6 +246,13 @@ export function DocumentosPage() {
     const file = event.target.files?.[0];
     if (!file) return;
 
+    if (arquivoGrandeDemais(file)) {
+      setMensagemErroUpload(MENSAGEM_ARQUIVO_GRANDE);
+      setStatus("error");
+      event.target.value = "";
+      return;
+    }
+
     const idPessoa = JSON.parse(localStorage.getItem("usuario"))?.idPessoa;
     const formData = new FormData();
     formData.append("arquivo", file);
@@ -264,6 +273,7 @@ export function DocumentosPage() {
       setDocumentos((atuais) => [...atuais, novoDocumento]);
     } catch (error) {
       console.error(error);
+      setMensagemErroUpload(error.response?.data?.erro ?? "Erro ao enviar documento.");
       setStatus("error");
     } finally {
       // Permite selecionar o mesmo arquivo novamente se precisar
@@ -328,7 +338,7 @@ export function DocumentosPage() {
             </p>
           )}
           {status === "error" && (
-            <p className={styles.statusUpload}>Erro ao enviar documento.</p>
+            <p className={styles.statusUpload} role="alert">{mensagemErroUpload}</p>
           )}
 
           <label className={styles.busca}>

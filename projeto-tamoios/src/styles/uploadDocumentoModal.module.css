@@ -54,6 +54,13 @@
   padding: 24px;
 }
 
+.erro {
+  margin: 12px 0 0;
+  font-size: 14px;
+  color: #b3261e;
+  text-align: center;
+}
+
 .areaUpload {
   display: flex;
   flex-direction: column;

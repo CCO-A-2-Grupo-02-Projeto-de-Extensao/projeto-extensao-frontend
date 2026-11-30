@@ -1,12 +1,31 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import PasswordIcon from "@mui/icons-material/Password";
 import { Input } from "../Input/Input.jsx";
 import styles from "../../styles/esqueceuSenhaModal.module.css";
+import { buscarEmailContato } from "../../services/authService.js";
 
-const EMAIL_SECRETARIA = "secretaria@clubetamoios.com";
+// Usado enquanto o backend não responde (ou se /auth/contato falhar).
+const EMAIL_CONTATO_PADRAO = "arandudigitaldesbravadores@gmail.com";
 
 export function EsqueceuSenhaModal({ aberto, onFechar }) {
   const [email, setEmail] = useState("");
+  const [emailContato, setEmailContato] = useState(EMAIL_CONTATO_PADRAO);
+
+  useEffect(() => {
+    if (!aberto) return;
+    let ativo = true;
+    buscarEmailContato()
+      .then((contato) => {
+        // Em prod, se o ALB não rotear, volta o index.html: só aceita e-mail.
+        if (ativo && typeof contato === "string" && contato.includes("@")) {
+          setEmailContato(contato);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      ativo = false;
+    };
+  }, [aberto]);
 
   const emailValido = /\S+@\S+\.\S+/.test(email.trim());
 
@@ -20,7 +39,7 @@ export function EsqueceuSenhaModal({ aberto, onFechar }) {
     const corpo = encodeURIComponent(
       `Olá, esqueci a senha de acesso do e-mail ${email.trim()}. Podem me ajudar a redefinir?`
     );
-    window.location.href = `mailto:${EMAIL_SECRETARIA}?subject=${assunto}&body=${corpo}`;
+    window.location.href = `mailto:${emailContato}?subject=${assunto}&body=${corpo}`;
     aoFechar();
   };
 
@@ -55,7 +74,7 @@ export function EsqueceuSenhaModal({ aberto, onFechar }) {
           </div>
           <div className={styles.corpo__contato}>
             <span>Ou entre em contato com a secretaria do Clube Tamoios:</span>
-            <span>{EMAIL_SECRETARIA}</span>
+            <span>{emailContato}</span>
             <span>(11)94682-9633</span>
           </div>
         </div>

@@ -11,6 +11,7 @@ import {
 
 import casca from "../../styles/cascaModal.module.css";
 import styles from "../../styles/especialidadeModal.module.css";
+import { arquivoGrandeDemais, MENSAGEM_ARQUIVO_GRANDE } from "../../utils/arquivo.js";
 
 const VALOR_INICIAL = {
   nome: "",
@@ -167,7 +168,11 @@ export function EspecialidadeModal({
                 hidden
                 onChange={(e) => {
                   const escolhido = e.target.files?.[0];
-                  if (escolhido) setArquivo(escolhido);
+                  if (arquivoGrandeDemais(escolhido)) {
+                    alert(MENSAGEM_ARQUIVO_GRANDE);
+                  } else if (escolhido) {
+                    setArquivo(escolhido);
+                  }
                   e.target.value = "";
                 }}
               />

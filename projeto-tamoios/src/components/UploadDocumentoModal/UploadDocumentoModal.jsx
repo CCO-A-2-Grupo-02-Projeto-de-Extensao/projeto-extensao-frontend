@@ -3,6 +3,7 @@ import CloseIcon from "@mui/icons-material/Close";
 import UploadFileIcon from "@mui/icons-material/UploadFile";
 import InsertDriveFileIcon from "@mui/icons-material/InsertDriveFile";
 import styles from "../../styles/uploadDocumentoModal.module.css";
+import { arquivoGrandeDemais, MENSAGEM_ARQUIVO_GRANDE } from "../../utils/arquivo.js";
 
 function formatarTamanho(bytes) {
   if (bytes < 1024) return `${bytes} B`;
@@ -13,6 +14,17 @@ function formatarTamanho(bytes) {
 export function UploadDocumentoModal({ aberto, documento, onFechar, onSalvar }) {
   const [arquivo, setArquivo] = useState(null);
   const [arrastando, setArrastando] = useState(false);
+  const [erro, setErro] = useState("");
+
+  const escolherArquivo = (escolhido) => {
+    if (arquivoGrandeDemais(escolhido)) {
+      setArquivo(null);
+      setErro(MENSAGEM_ARQUIVO_GRANDE);
+      return;
+    }
+    setErro("");
+    setArquivo(escolhido);
+  };
 
   const previewUrl = useMemo(
     () => (arquivo ? URL.createObjectURL(arquivo) : null),
@@ -28,6 +40,7 @@ export function UploadDocumentoModal({ aberto, documento, onFechar, onSalvar }) 
   const limparEFechar = () => {
     setArquivo(null);
     setArrastando(false);
+    setErro("");
     onFechar();
   };
 
@@ -35,7 +48,7 @@ export function UploadDocumentoModal({ aberto, documento, onFechar, onSalvar }) 
     e.preventDefault();
     setArrastando(false);
     const arquivoSolto = e.dataTransfer.files?.[0];
-    if (arquivoSolto) setArquivo(arquivoSolto);
+    if (arquivoSolto) escolherArquivo(arquivoSolto);
   };
 
   const aoSalvar = () => {
@@ -84,7 +97,11 @@ export function UploadDocumentoModal({ aberto, documento, onFechar, onSalvar }) 
               <input
                 type="file"
                 className={styles.inputOculto}
-                onChange={(e) => setArquivo(e.target.files?.[0] ?? null)}
+                onChange={(e) => {
+                  const escolhido = e.target.files?.[0];
+                  if (escolhido) escolherArquivo(escolhido);
+                  e.target.value = "";
+                }}
               />
             </label>
           ) : (
@@ -121,6 +138,11 @@ export function UploadDocumentoModal({ aberto, documento, onFechar, onSalvar }) 
                 </button>
               </div>
             </div>
+          )}
+          {erro && (
+            <p className={styles.erro} role="alert">
+              {erro}
+            </p>
           )}
         </div>
 
