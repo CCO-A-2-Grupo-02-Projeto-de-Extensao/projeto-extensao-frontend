@@ -3,6 +3,7 @@ import { Avatar } from "../Avatar/Avatar.jsx";
 import { InterruptorTema } from "../InterruptorTema/InterruptorTema.jsx";
 import { MenuAcessibilidade } from "../MenuAcessibilidade/MenuAcessibilidade.jsx";
 import { MenuConfiguracoes } from "../MenuConfiguracoes/MenuConfiguracoes.jsx";
+import { NotificacoesEventos } from "../NotificacoesEventos/NotificacoesEventos.jsx";
 import styles from "../../styles/barraTopo.module.css";
 
 function lerUsuario() {
@@ -24,6 +25,7 @@ export function BarraTopo() {
       <div className={styles.acoes}>
         <InterruptorTema />
         <MenuAcessibilidade />
+        <NotificacoesEventos />
         <MenuConfiguracoes />
 
         <div className={styles.usuario} title={usuario.email}>

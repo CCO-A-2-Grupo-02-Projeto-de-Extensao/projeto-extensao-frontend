@@ -21,6 +21,13 @@ import {
 import { getDadosDashboard } from "../services/dashboardService.js";
 import { getFeriados } from "../services/feriadosService.js";
 import { paraChaveData } from "../utils/datas.js";
+import {
+  avisarAgendaAlterada,
+  filtrarProximosEventos,
+  intervalo,
+  paraData,
+  resumoRepeticao,
+} from "../utils/eventos.js";
 import { lerUsuarioLogado } from "../utils/sessao.js";
 import detalhe from "../styles/desbravadorDetalhePage.module.css";
 import desbravadores from "../styles/desbravadoresPage.module.css";
@@ -36,17 +43,6 @@ const formatoDia = new Intl.DateTimeFormat("pt-BR", {
 });
 const formatoMes = new Intl.DateTimeFormat("pt-BR", { month: "long" });
 const formatoMesCurto = new Intl.DateTimeFormat("pt-BR", { month: "short" });
-
-const NOMES_REPETICAO = {
-  SEMANAL: "toda semana",
-  QUINZENAL: "a cada 2 semanas",
-  MENSAL: "todo mês",
-};
-
-function paraData(texto) {
-  const [ano, mes, dia] = texto.slice(0, 10).split("-").map(Number);
-  return new Date(ano, mes - 1, dia);
-}
 
 function diasDoEvento(evento) {
   const dias = [];
@@ -66,32 +62,12 @@ function periodo(evento) {
   return evento.tipo ? `${evento.tipo} · ${ate}` : ate;
 }
 
-function intervalo(evento) {
-  const inicio = paraData(evento.inicio);
-  const fim = paraData(evento.fim);
-  const diaEMes = (data) => `${data.getDate()} de ${formatoMes.format(data)}`;
-  if (evento.inicio === evento.fim) return diaEMes(inicio);
-  if (inicio.getMonth() === fim.getMonth()) {
-    return `${inicio.getDate()} a ${diaEMes(fim)}`;
-  }
-  return `${diaEMes(inicio)} a ${diaEMes(fim)}`;
-}
-
-function resumoRepeticao(evento) {
-  if (!evento.repeticao) return evento.serie ? "Faz parte de uma série." : null;
-  const regra = `Repete ${NOMES_REPETICAO[evento.repeticao]}`;
-  if (!evento.repetirAte) return `${regra}, sem data final.`;
-  const ate = paraData(evento.repetirAte);
-  return `${regra} até ${ate.getDate()} de ${formatoMes.format(ate)} de ${ate.getFullYear()}.`;
-}
-
 function Dashboard() {
   const navegar = useNavigate();
   const usuario = lerUsuarioLogado();
   const primeiroNome = (usuario.nomePessoa || "").split(" ")[0];
 
   const agora = new Date();
-  const hojeChave = paraChaveData(agora);
   const [dataSelecionada, setDataSelecionada] = useEstadoDaTela(
     "dataSelecionada",
     agora
@@ -168,10 +144,10 @@ function Dashboard() {
       evento.inicio <= chaveSelecionada && chaveSelecionada <= evento.fim
   );
 
-  const proximosEventos = eventos
-    .filter((evento) => evento.fim >= hojeChave)
-    .sort((a, b) => a.inicio.localeCompare(b.inicio))
-    .slice(0, LIMITE_PROXIMOS);
+  const proximosEventos = filtrarProximosEventos(eventos, {
+    hoje: agora,
+    limite: LIMITE_PROXIMOS,
+  });
 
   const aniversariantes = useMemo(
     () =>
@@ -190,6 +166,7 @@ function Dashboard() {
     setEventoAExcluir(null);
     try {
       await deletarEvento(evento.id, escopoExclusao);
+      avisarAgendaAlterada();
       await carregar();
     } catch (erroRequisicao) {
       setErroAgenda(
@@ -437,6 +414,7 @@ function Dashboard() {
             } else {
               await criarEvento(dadosEvento);
             }
+            avisarAgendaAlterada();
             await carregar();
             setFormulario(null);
           }}

@@ -44,22 +44,28 @@ export function EventoDetalheModal({ evento, quando, repeticao, onFechar, onEdit
           </p>
         </div>
 
-        <footer className={modalStyles.rodape}>
-          <Button
-            variante="perigo"
-            className={styles.botaoRodape}
-            icone={<DeleteOutlineIcon fontSize="small" />}
-            onClick={onExcluir}
-            texto="Excluir"
-          />
-          <Button
-            variante="secundario"
-            className={styles.botaoRodape}
-            icone={<EditOutlinedIcon fontSize="small" />}
-            onClick={onEditar}
-            texto="Editar"
-          />
-        </footer>
+        {(onExcluir || onEditar) && (
+          <footer className={modalStyles.rodape}>
+            {onExcluir && (
+              <Button
+                variante="perigo"
+                className={styles.botaoRodape}
+                icone={<DeleteOutlineIcon fontSize="small" />}
+                onClick={onExcluir}
+                texto="Excluir"
+              />
+            )}
+            {onEditar && (
+              <Button
+                variante="secundario"
+                className={styles.botaoRodape}
+                icone={<EditOutlinedIcon fontSize="small" />}
+                onClick={onEditar}
+                texto="Editar"
+              />
+            )}
+          </footer>
+        )}
       </div>
     </div>
   );
